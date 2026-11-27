@@ -1,0 +1,9 @@
+__pycache__/
+.venv/
+.env
+var/
+static/uploads/
+*.zip
+.pytest_cache/
+model/best_model.tflite
+model/best_model.inference.keras

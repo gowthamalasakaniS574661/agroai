@@ -1,80 +1,18 @@
 <!doctype html>
-<html>
-<head>
-  <meta charset="utf-8"/>
-  <title>AgroAI - Upload & Predict</title>
-  <style>
-    body { font-family: Arial, sans-serif; margin: 24px; }
-    .card { border: 1px solid #ddd; padding: 16px; border-radius: 8px; max-width: 800px; }
-    img.preview{ max-width: 320px; border-radius: 8px; display:block; margin-bottom:8px; }
-    .row { display:flex; gap:12px; align-items:center; }
-    .btn { background:#1976d2; color:white; padding:8px 12px; border:none; border-radius:6px; cursor:pointer; }
-  </style>
-</head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#133d30"><title>AgroAI · A clearer picture of crop health</title><meta name="description" content="Analyze tomato, potato and bell pepper leaf photos with AgroAI. Explore ranked model predictions in a private, thoughtful crop-health workspace."><link rel="icon" href="/static/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/app.css"><script src="/static/app.js" defer></script></head>
 <body>
-  <div class="card">
-    <h2>AgroAI — Upload leaf image</h2>
-    <p>Select pipeline: <select id="pipeline"><option value="dl">Deep (CNN)</option><option value="classical">Classical (embeddings → classifier)</option></select></p>
-
-    <input id="fileInput" type="file" accept="image/*" multiple />
-    <div style="height:12px"></div>
-    <button id="uploadBtn" class="btn">Upload & Predict</button>
-
-    <h3>Results</h3>
-    <div id="results"></div>
-  </div>
-
-  <script>
-    async function uploadAndPredict(files) {
-      const pipeline = document.getElementById("pipeline").value;
-      const resultsDiv = document.getElementById("results");
-      resultsDiv.innerHTML = "";
-      for (let i=0;i<files.length;i++){
-        const f = files[i];
-        const fd = new FormData();
-        fd.append("file", f);
-        fd.append("pipeline", pipeline);
-        fd.append("top_k", "5");
-
-        const resp = await fetch("/predict", { method: "POST", body: fd });
-        const j = await resp.json();
-        if (resp.status !== 200) {
-          resultsDiv.innerHTML += "<div style='color:red'>Error: " + (j.error || resp.status) + "</div>";
-          continue;
-        }
-
-        // display
-        const wrapper = document.createElement("div");
-        wrapper.style.borderTop = "1px solid #eee";
-        wrapper.style.paddingTop = "12px";
-        wrapper.style.marginTop = "12px";
-
-        const img = document.createElement("img");
-        img.src = j.image_url;
-        img.className = "preview";
-        wrapper.appendChild(img);
-
-        const p = document.createElement("div");
-        p.innerHTML = `<b>Pipeline:</b> ${j.pipeline} — <b>Time:</b> ${j.took.toFixed(3)}s`;
-        wrapper.appendChild(p);
-
-        const ul = document.createElement("ul");
-        j.predictions.forEach(item => {
-          const li = document.createElement("li");
-          li.innerText = `${item.label} — ${ (item.confidence*100).toFixed(2) }%`;
-          ul.appendChild(li);
-        });
-        wrapper.appendChild(ul);
-
-        resultsDiv.appendChild(wrapper);
-      }
-    }
-
-    document.getElementById("uploadBtn").addEventListener("click", async ()=>{
-      const inp = document.getElementById("fileInput");
-      if (!inp.files || inp.files.length==0) { alert("Choose an image file first"); return; }
-      await uploadAndPredict(inp.files);
-    });
-  </script>
-</body>
-</html>
+<a class="skip" href="#main">Skip to workspace</a>
+<aside class="sidebar"><a class="brand" href="/" aria-label="AgroAI home"><img src="/static/mark.svg" alt="" width="38" height="38"><span>agro<span class="brand-light">ai</span><small>INTELLIGENCE, ROOTED.</small></span></a><div class="workspace-label">YOUR WORKSPACE</div><nav aria-label="Workspace"><button class="nav-item active" data-view="analyze" aria-current="page"><span aria-hidden="true">◈</span> Leaf analysis</button><button class="nav-item" data-view="history"><span aria-hidden="true">◷</span> Scan history <span id="history-count" class="count">0</span></button><button class="nav-item" data-view="library"><span aria-hidden="true">▤</span> Crop library</button><button class="nav-item" data-view="about"><span aria-hidden="true">✧</span> How it works</button></nav><div class="sidebar-bottom"><div class="private-mark">⌑</div><h3>Yours to explore.<br>Private by design.</h3><p>Photos stay in memory during analysis. We don’t keep your images.</p><a href="https://github.com/gowthamalasakaniS574661/agroai" target="_blank" rel="noopener noreferrer">Explore the project</a><div class="owner"><span class="avatar">G</span><div>Gowtham Alasakani<small>AgroAI workspace</small></div></div></div></aside>
+<div class="shell"><header class="topbar"><div><span class="breadcrumb">Workspace</span><span class="separator">/</span><strong id="page-label">Leaf analysis</strong></div><div class="top-actions"><span class="model-status" id="status-pill">Checking model</span><button class="icon-button" id="theme-toggle" aria-label="Switch to dark appearance" title="Change appearance">☾</button></div></header>
+<main id="main" tabindex="-1">
+<section class="view" id="view-analyze"><div class="page-heading"><div><p class="eyebrow">A LITTLE CLARITY. A HEALTHIER CROP.</p><h1>Good growing starts<br>with a closer look<span>.</span></h1><p class="lede">Turn a leaf photo into a more informed next step.</p></div><span class="season-tag"><span aria-hidden="true">✳</span> Built for better growing</span></div>
+<div class="hero"><div class="hero-copy"><div class="hero-kicker"><span class="tiny-leaf">✧</span> YOUR CROP HEALTH COMPANION</div><h2>Small signs.<br>Meaningful insights.</h2><p>Spot patterns in tomato, potato and bell pepper leaves with a trained image model.</p><button class="light-button" id="hero-upload">Start a leaf analysis</button><div class="hero-foot"><span>3 supported crops</span><span>15 trained classes</span><span>No image storage</span></div></div><div class="botanical" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><img src="/static/leaf.svg" alt=""><span class="leaf-note note-one">One photo.<br>A fresh perspective.</span><span class="leaf-note note-two">LOOK A LITTLE CLOSER</span><div class="scan-line"></div><span class="scan-corner c1"></span><span class="scan-corner c2"></span><span class="scan-corner c3"></span><span class="scan-corner c4"></span></div></div>
+<div class="analysis-grid"><section class="panel upload-panel" aria-labelledby="upload-title"><div class="panel-heading"><div><p class="eyebrow">PHOTO WORKSPACE</p><h2 id="upload-title">Meet your leaf.</h2></div><span class="soft-tag">JPEG · PNG · WebP</span></div><input type="file" id="file-input" accept="image/jpeg,image/png,image/webp" hidden><input type="file" id="camera-input" accept="image/*" capture="environment" hidden><button class="dropzone" id="dropzone"><span class="upload-symbol" aria-hidden="true">⌁</span><strong>Drop a leaf photo here</strong><span>or browse your photos</span><small>Up to 8 MB · One clear leaf works best</small></button><div id="photo-preview" class="photo-preview" hidden><img id="preview-image" alt="Selected leaf photo"><div class="photo-caption"><div><strong id="photo-name"></strong><small id="photo-size"></small></div><button class="icon-button" id="remove-photo" aria-label="Remove selected photo">×</button></div></div><div class="upload-actions"><button class="text-button" id="browse-button">Choose photo</button><button class="text-button" id="camera-button">Use camera</button></div><div class="form-row"><label for="pipeline">Analysis model</label><div class="select-wrap"><select id="pipeline"><option value="dl">Leaf CNN · Deep learning</option><option value="classical" disabled>MobileNet + SVM · Not configured</option></select></div></div><div class="form-row"><label for="top-k">Results to compare</label><div class="select-wrap compact"><select id="top-k"><option value="3">Top 3 matches</option><option value="5" selected>Top 5 matches</option><option value="1">Top match only</option></select></div></div><button class="primary-button" id="analyze-button" disabled>Analyze leaf</button><p class="private-note">⌑ Processed securely. Photos are never saved on the server.</p><p id="upload-error" class="error" role="alert" hidden></p></section>
+<section class="panel result-panel" aria-labelledby="result-title" aria-live="polite"><div class="panel-heading"><div><p class="eyebrow">A CLEARER PICTURE</p><h2 id="result-title">Your analysis</h2></div><span class="soft-tag" id="result-state">Awaiting photo</span></div><div id="result-empty" class="result-empty"><div class="empty-leaf" aria-hidden="true">⌘</div><h3>Every leaf tells a story.</h3><p>Add a photo to see the closest model matches, their scores and what to check next.</p><div class="empty-lines"><i></i><i></i><i></i></div></div><div id="result-loading" class="result-empty" hidden><span class="spinner" aria-hidden="true"></span><h3>Looking a little closer…</h3><p id="loading-message">Preparing your photo for analysis. The first scan may take longer while the model starts.</p><button class="text-button" id="cancel-analysis">Cancel request</button></div><div id="result-content" hidden><div class="top-result"><span class="result-caption">CLOSEST MODEL MATCH</span><h3 id="match-name"></h3><span class="crop-badge" id="match-crop"></span><div class="confidence"><strong id="match-score"></strong><span>model score</span></div></div><div class="rank-heading"><h4>Compare the matches</h4><span>Model scores</span></div><ol id="ranked-results" class="ranked-results"></ol><div class="interpretation"><h4>Before your next step</h4><p id="result-guidance"></p></div><div class="result-actions"><button class="text-button" id="download-result">Download report</button><span id="analysis-time"></span></div></div><div class="result-disclaimer"><span aria-hidden="true">ⓘ</span><p>This model recognizes patterns, not a confirmed diagnosis. It can give confident scores to unsupported plants or non-leaf images. Confirm concerns with a local crop specialist.</p></div></section></div>
+<section class="tips-strip" aria-label="Photo tips"><div><span aria-hidden="true">☼</span><h3>Natural light</h3><p>Skip harsh shadows and filters.</p></div><div><span aria-hidden="true">⌗</span><h3>Fill the frame</h3><p>Keep one leaf sharp and in focus.</p></div><div><span aria-hidden="true">♧</span><h3>Keep the context</h3><p>Check the whole plant, not only a score.</p></div></section></section>
+<section class="view" id="view-history" hidden><div class="page-heading"><div><p class="eyebrow">YOUR GROWING JOURNEY</p><h1>A little history.<br>More perspective<span>.</span></h1><p class="lede">Recent results saved only in this browser. Photos are not stored.</p></div><button class="secondary-button" id="export-history">Export history</button></div><div class="panel history-panel"><div class="panel-heading"><h2>Recent analyses</h2><span class="soft-tag">On this device</span></div><div id="history-list"></div></div></section>
+<section class="view" id="view-library" hidden><div class="page-heading"><div><p class="eyebrow">KNOW WHAT THE MODEL KNOWS</p><h1>Three crops.<br>Fifteen perspectives<span>.</span></h1><p class="lede">Explore the classes used by the trained AgroAI model.</p></div></div><div class="library-filters" role="group" aria-label="Filter crops"><button class="filter active" data-crop="all" aria-pressed="true">All crops</button><button class="filter" data-crop="Tomato" aria-pressed="false">Tomato</button><button class="filter" data-crop="Potato" aria-pressed="false">Potato</button><button class="filter" data-crop="Bell pepper" aria-pressed="false">Bell pepper</button></div><div class="library-grid" id="library-grid"></div><p class="library-note">These are training labels, not a list of every possible crop condition. No validated accuracy figure is claimed.</p></section>
+<section class="view" id="view-about" hidden><div class="page-heading"><div><p class="eyebrow">THOUGHTFUL TECHNOLOGY</p><h1>Intelligence with<br>its feet on the ground<span>.</span></h1><p class="lede">A small research workspace for exploring crop-health patterns.</p></div></div><div class="about-grid"><article class="panel"><span class="about-icon">◈</span><h2>A photo, not a diagnosis</h2><p>AgroAI compares a leaf photo against patterns learned by its image classifier. It returns ranked scores across 15 labels for tomato, potato and bell pepper.</p><p>A model score is not the probability that your crop has a disease. Lighting, background, crop variety and unfamiliar conditions can change the result.</p></article><article class="panel"><span class="about-icon">⌑</span><h2>Less data. More intention.</h2><p>Your photo is processed in memory and discarded after the request. We do not create public upload links or save your photos.</p><p>Recent result summaries stay in this browser. Download a report if you want to keep a separate copy. Standard hosting access logs may retain connection information.</p></article><article class="panel"><span class="about-icon">✧</span><h2>Made for a closer look</h2><p>Use natural light, one clear leaf and a supported crop. Compare the suggested labels, inspect other leaves and look at the plant’s growing conditions.</p><p>For treatment decisions, confirm findings with an agricultural extension service or qualified crop specialist.</p></article><article class="panel"><span class="about-icon">▤</span><h2>Open project. Real model.</h2><p>The deep-learning pipeline uses the trained AgroAI CNN. An optional MobileNet + SVM pipeline appears when its verified model assets are configured.</p><p id="about-status">Checking model availability…</p><a class="inline-link" href="https://github.com/gowthamalasakaniS574661/agroai" target="_blank" rel="noopener noreferrer">View source on GitHub</a></article></div></section>
+<footer class="footer"><span>agroai <span class="muted">· Cultivating a clearer picture.</span></span><span>Built by Gowtham Alasakani</span></footer>
+</main></div><div id="toast" class="toast" role="status" hidden></div>
+</body></html>
