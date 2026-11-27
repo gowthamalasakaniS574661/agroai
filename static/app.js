@@ -45,12 +45,12 @@ function selectPhoto(file) {
   if (file.size > 8 * 1024 * 1024 || !file.size) return showError('Choose an image smaller than 8 MB.');
   showError(''); photo = file; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = URL.createObjectURL(file);
   $('preview-image').src = previewUrl; $('photo-name').textContent = file.name; $('photo-size').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB · Ready to analyze`;
-  $('photo-preview').hidden = false; $('dropzone').hidden = true; updateButton();
+  $('photo-preview').hidden = false; $('dropzone').hidden = true; report = null; $('result-content').hidden = true; $('result-empty').hidden = false; $('result-state').textContent = 'Ready to analyze'; updateButton();
 }
 function removePhoto() {
   if (busy) return;
   photo = null; if (previewUrl) URL.revokeObjectURL(previewUrl); previewUrl = null; $('preview-image').removeAttribute('src');
-  $('file-input').value = ''; $('camera-input').value = ''; $('photo-preview').hidden = true; $('dropzone').hidden = false; showError(''); updateButton();
+  $('file-input').value = ''; $('camera-input').value = ''; $('photo-preview').hidden = true; $('dropzone').hidden = false; report = null; $('result-content').hidden = true; $('result-empty').hidden = false; $('result-state').textContent = 'Awaiting photo'; showError(''); updateButton();
 }
 function validResult(data) { return data && Array.isArray(data.predictions) && data.predictions.length > 0 && data.predictions.every(p => typeof p.label === 'string' && Number.isFinite(p.confidence) && p.confidence >= 0 && p.confidence <= 1) && Number.isFinite(data.took); }
 function renderResult(data) {
@@ -58,8 +58,8 @@ function renderResult(data) {
   const top = data.predictions[0], description = describe(top.label);
   $('match-name').textContent = description.condition; $('match-crop').textContent = description.crop; $('match-score').textContent = (top.confidence * 100).toFixed(1) + '%';
   $('ranked-results').replaceChildren(...data.predictions.map(item => {
-    const li = element('li'), row = element('div', undefined, 'ranked-label'); row.append(element('span', describe(item.label).condition), element('strong', (item.confidence * 100).toFixed(1) + '%'));
-    const bar = element('progress'); bar.max = 1; bar.value = item.confidence; bar.setAttribute('aria-label', describe(item.label).condition + ' model score'); li.append(row, bar); return li;
+    const li = element('li'), row = element('div', undefined, 'ranked-label'); row.append(element('span', describe(item.label).crop + ' · ' + describe(item.label).condition), element('strong', (item.confidence * 100).toFixed(1) + '%'));
+    const bar = element('progress'); bar.max = 1; bar.value = item.confidence; bar.setAttribute('aria-label', describe(item.label).crop + ' ' + describe(item.label).condition + ' model score'); li.append(row, bar); return li;
   }));
   $('result-guidance').textContent = data.uncertain ? 'The leading score is low. Take a sharper photo in natural light, compare other leaves and ask a local crop specialist before deciding on treatment.' : top.label.toLowerCase().endsWith('healthy') ? 'The closest match is a healthy leaf. Keep checking the plant: this photo cannot rule out pests, nutrient issues or conditions outside the model’s training.' : 'Inspect other leaves and the whole plant. Similar symptoms can have different causes; confirm the suggested condition with a crop specialist before treatment.';
   $('analysis-time').textContent = `${data.took.toFixed(2)}s · ${data.pipeline === 'dl' ? 'Leaf CNN' : 'MobileNet + SVM'}`;
@@ -87,7 +87,7 @@ function renderHistory() {
   $('history-list').replaceChildren(...entries.map(entry => {
     const row = element('article', undefined, 'history-row'), details = element('div'), top = entry.result.predictions[0], d = describe(top.label);
     details.append(element('h3', d.crop + ' · ' + d.condition), element('p', `${(top.confidence * 100).toFixed(1)}% model score · ${new Date(entry.date).toLocaleString()} · ${entry.filename}`));
-    const view = element('button', 'View result', 'text-button'); view.addEventListener('click', () => { showView('analyze'); renderResult(entry.result); $('result-title').scrollIntoView({block: 'center', behavior: 'smooth'}); });
+    const view = element('button', 'View result', 'text-button'); view.addEventListener('click', () => { if (busy) return toast('Wait for the current analysis before opening a saved result.'); showView('analyze'); removePhoto(); renderResult(entry.result); $('result-state').textContent = 'Saved analysis'; $('result-title').scrollIntoView({block: 'center', behavior: 'smooth'}); });
     row.append(element('span', '♧', 'history-icon'), details, view); return row;
   }));
 }
